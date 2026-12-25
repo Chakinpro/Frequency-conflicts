@@ -335,6 +335,34 @@ function optimize(){
  $("out").innerHTML=h;
 }
 $("opt").onclick=function(){$("out").innerHTML="Рахую…";setTimeout(optimize,30)};
+
+// пам'ять конфігурації в цьому браузері
+(function(){
+ var KEY="fpvConfig";
+ var F=["gcS","gcE","gcS2","gcE2","rctS","rctE","rctS2","rctE2","ntS","ntE","ntS2","ntE2","wCh","vw","gap","ord"];
+ function save(){
+  try{
+   var d={};F.forEach(function(i){d[i]=$(i).value});
+   ["r","d"].forEach(function(k){d[k]=[$(k+"Vtx").value,$(k+"Band").value,$(k+"Ch").value]});
+   localStorage.setItem(KEY,JSON.stringify(d));
+  }catch(e){}
+ }
+ try{
+  var d=JSON.parse(localStorage.getItem(KEY));
+  if(d){
+   ["r","d"].forEach(function(k){var v=d[k];if(v&&VTX[v[0]]&&VTX[v[0]][v[1]]&&VTX[v[0]][v[1]][v[2]-1])preset(k,v[0],v[1],+v[2])});
+   F.forEach(function(i){
+    if(typeof d[i]!=="string")return;
+    var el=$(i);
+    if(el.tagName==="SELECT"&&![].some.call(el.options,function(o){return o.value===d[i]}))return;
+    el.value=d[i];
+    ["input","change"].forEach(function(t){el.dispatchEvent(new Event(t,{bubbles:true}))});
+   });
+  }
+ }catch(e){}
+ document.addEventListener("input",save);
+ document.addEventListener("change",save);
+})();
 </script>
 </body>
 </html>
