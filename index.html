@@ -149,7 +149,8 @@ $("go").onclick=function(){
   vband(freq("r"),w,"VTX короткого плеча"),
   vband(freq("d"),w,"Дрон: VTX довгого плеча (відео на ретранслятор)"),
   band($("ntS").value,$("ntE").value,"Станція носія TX керування"),
-  vband(+$("wCh").value,20,"Носій VTX Walksnail")
+  vband(+$("wCh").value,20,"Носій VTX Walksnail"),
+  vband(+$("wCh").value,20,"Станція носія: VRX Walksnail (зворотний канал)")
  ];
  var rx=[ // приймачі: що слухають
   {b:band($("rcrS").value,$("rcrE").value,"RX короткого плеча (керування)"),src:0},
@@ -161,8 +162,9 @@ $("go").onclick=function(){
  ];
  var res=[],hasBad=false;
  // хто на кого впливає. Передавачі: 0 TX землі, 1 TX ретранслятора, 2 VTX ретранслятора, 3 VTX дрона, 4 TX станції носія, 5 VTX носія
+ // 6 VRX станції носія (зворотний канал Walksnail, та сама частота, що й VTX носія)
  // приймачі: 0 RX ретранслятора, 1 RX дрона, 2 VRX землі, 3 VRX ретранслятора, 4 RX носія, 5 VRX станції носія
- var from=[[1,2,4,5],[3],[0,4,5],[1,2,5],[],[]];
+ var from=[[1,2,4,5],[3],[0,4,5,6],[1,2,5],[],[]];
  function hit(i,r){return from[r.src].indexOf(i)>=0}
  function add(c,t){res.push('<div class="item '+c+'">'+t+'</div>');if(c=="bad")hasBad=true}
 
@@ -185,6 +187,7 @@ $("go").onclick=function(){
 
  // 3. Інтермодуляція третього порядку між парами передавачів: 2f1-f2 і 2f2-f1
  for(var a=0;a<tx.length;a++)for(var b=a+1;b<tx.length;b++){
+  if(a===5&&b===6)continue; // один канал Walksnail, не окремі джерела
   var A=tx[a],B=tx[b];
   var c1={lo:2*A.lo-B.hi,hi:2*A.hi-B.lo,n:"2×"+A.n+" − "+B.n};
   var c2={lo:2*B.lo-A.hi,hi:2*B.hi-A.lo,n:"2×"+B.n+" − "+A.n};
@@ -233,7 +236,7 @@ $("go").onclick=function(){
   }
   from[2].forEach(function(i){
    one(tx[i],s,"VRX наземної станції");
-   from[2].forEach(function(j){if(i!==j)im(tx[i],tx[j],s,"VRX наземної станції")});
+   from[2].forEach(function(j){if(i!==j&&!(i+j===11))im(tx[i],tx[j],s,"VRX наземної станції")});
   });
   [0].forEach(function(j){
    var r=rx[j].b;
