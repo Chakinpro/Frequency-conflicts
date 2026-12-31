@@ -7,6 +7,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Канонір FPV">
 <meta name="theme-color" content="#10141a">
 <style>
@@ -409,6 +410,9 @@ $("copy").onclick=function(){
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done(true)},function(){done(copyFallback(t))});
  else done(copyFallback(t));
 };
+
+// офлайн-режим: працює лише на сайті (https), не у файлі
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 </body>
 </html>
